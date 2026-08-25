@@ -122,7 +122,7 @@ void AssetManager::SetAssetExtractor(const std::string& extension, const std::fu
 {
     if(extension.empty())
     {
-        LOG_WARNING("Empty extension passed to SetAssetExtractor.");
+        LOG_WARNING("Empty extension passed to SetAssetExtractor.",None);
         return;
     }
 
