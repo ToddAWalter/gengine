@@ -387,9 +387,10 @@ void SidneyEmail::CheckNewEmail()
     }
 
     // Starting on Day 3 6PM, you CAN get an email about hermetical symbols IF you analyzed them previously.
-    if(gGameProgress.GetTimeblock() >= Timeblock(3, 18))
+    // NOTE: usually, the game uses flags for this purpose.
+    // NOTE: However, in testing save data before/after analyzing symbols, the only thing that changes is the score being obtained. So we need to check that.
+    if(gGameProgress.GetTimeblock() >= Timeblock(3, 18) && gGameProgress.ObtainedScore("e_sidney_analysis_symbols_from_serres"))
     {
-        //TODO: What flag indicates that we've analyzed the hermetical symbols previously?
         ReceiveEmail("Email5");
     }
 
@@ -573,7 +574,7 @@ void SidneyEmail::BuildEmailBody(const std::string& emailId)
     // First, hide any pre-existing labels/boxes/images.
     for(auto& bodyLabel : mBodyLabels)
     {
-        bodyLabel->SetEnabled(false);
+        bodyLabel->GetOwner()->SetActive(false);
     }
     mUsedBodyLabelCount = 0;
     for(auto& bodyBox : mBodyBoxes)
@@ -582,7 +583,7 @@ void SidneyEmail::BuildEmailBody(const std::string& emailId)
     }
     for(auto& bodyImage : mBodyImages)
     {
-        bodyImage->SetEnabled(false);
+        bodyImage->GetOwner()->SetActive(false);
     }
 
     // Unfortunately, a couple emails have extremely custom/bespoke layouts.
@@ -681,7 +682,7 @@ void SidneyEmail::BuildEmailBody(const std::string& emailId)
         }
         for(int i = 0; i < 4; ++i)
         {
-            mBodyImages[i]->SetEnabled(true);
+            mBodyImages[i]->GetOwner()->SetActive(true);
             mBodyImages[i]->SetTexture(gAssetManager.LoadAsset<Texture>("SID_SYMB_" + std::to_string(i + 1) + ".BMP"));
         }
 
@@ -737,7 +738,7 @@ UILabel* SidneyEmail::GetBodyLabel(const std::string& text)
     label->SetVerticalAlignment(VerticalAlignment::Top);
     label->SetHorizonalAlignment(HorizontalAlignment::Left);
     label->SetHorizontalOverflow(HorizontalOverflow::Wrap);
-    label->SetEnabled(true);
+    label->GetOwner()->SetActive(true);
 
     // Increment item index.
     ++mUsedBodyLabelCount;
